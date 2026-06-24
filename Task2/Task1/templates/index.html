@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simple URL Shortener</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+      input[type=text] { width: 80%; padding: 8px; }
+      button { padding: 8px 12px; }
+      .result { margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <h1>Simple URL Shortener</h1>
+    <form id="shorten-form">
+      <input type="text" id="url-input" placeholder="https://example.com/very/long/url" required />
+      <button type="submit">Shorten</button>
+    </form>
+
+    <div class="result" id="result"></div>
+
+    <script>
+      const form = document.getElementById('shorten-form');
+      const input = document.getElementById('url-input');
+      const result = document.getElementById('result');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        result.textContent = 'Shortening...';
+        try {
+          const res = await fetch('/api/shorten', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: input.value.trim() })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Unknown error');
+          const a = document.createElement('a');
+          a.href = data.short_url;
+          a.textContent = data.short_url;
+          a.target = '_blank';
+          result.innerHTML = '';
+          result.appendChild(a);
+        } catch (err) {
+          result.textContent = 'Error: ' + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>
